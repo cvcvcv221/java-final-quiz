@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자바 기말 문제풀이</title>
+<meta name="claude:search" content="자바 기말 대비 빈칸 문제를 한 문제씩 직접 입력해 풀고 바로 채점하는 연습 페이지입니다. 컬렉션, 제네릭, 스트림, 스윙, 이벤트, 스레드 개념 문제와 실습 코드 빈칸 문제가 있습니다. 회색 바탕에 흰 카드 한 장씩 넘기는 플래시카드형 퀴즈로, 틀린 문제만 다시 풀 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#6b655d,#a39c92);--panel:light-dark(#fff,#221f1c);--line:light-dark(#d4cfc7,#3a352f);--acc:#c8371e;--ok:light-dark(#1d7a46,#5cc98b);--bad:light-dark(#c8371e,#ff7a5c);--code:light-dark(#f4f1ec,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:8px;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 12px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.sub{color:var(--mute);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0 6px}
+.stats div{background:var(--panel);padding:12px 14px}
+.stats b{display:block;font-size:28px;line-height:1.1}
+.stats span{color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+</style>
+<header class="wrap">
+  <h1>자바 기말 문제풀이</h1>
+  <p class="sub">빈칸 40문제 + 실습 코드 빈칸. 답을 직접 쓰고 확인을 누르면 바로 채점돼요.</p>
+  <div class="stats">
+    <div><b id="sDone">0</b><span>푼 문제</span></div>
+    <div><b id="sOk" style="color:var(--ok)">0</b><span>맞음</span></div>
+    <div><b id="sBad" style="color:var(--bad)">0</b><span>틀림</span></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+
+<style>
+.tabs{display:flex;gap:8px;padding:14px 0;white-space:nowrap}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}
+.tools button{border:1px solid var(--line);background:transparent;padding:0 12px;font-size:14px}
+</style>
+<nav class="wrap">
+  <div class="tabs scroll" id="tabs"></div>
+  <div class="tools">
+    <button id="shuffle">순서 섞기</button>
+    <button id="reset">기록 초기화</button>
+  </div>
+</nav>
+
+<style>
+main{padding-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,32px);min-height:380px;display:flex;flex-direction:column;gap:16px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px}
+.tag{color:var(--acc);font-weight:600}
+.q{font-size:clamp(19px,3vw,24px);line-height:1.4;font-weight:600;margin:0}
+.snip{background:var(--code);border-radius:8px;padding:14px;font-size:14px;line-height:1.6;margin:0;white-space:pre}
+.snip mark{background:var(--acc);color:#fff;border-radius:3px;padding:0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 220px;min-height:48px;font-size:17px;padding:0 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+.row input.ok{border-color:var(--ok)}.row input.bad{border-color:var(--bad)}
+.primary{background:var(--acc);color:#fff;border:0;padding:0 20px;font-weight:600}
+.ghost{background:transparent;border:1px solid var(--line);padding:0 14px}
+.fb{border-left:4px solid var(--line);padding:4px 0 4px 14px;display:none}
+.fb.show{display:block}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb h3{margin:0 0 4px;font-size:17px}
+.fb .ans{font-weight:700}
+.fb p{margin:4px 0 0;color:var(--mute)}
+.fb .self{margin-top:8px;font-size:14px;min-height:40px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.nav button{background:transparent;border:1px solid var(--line);padding:0 18px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 0}
+.dots button{width:30px;min-height:30px;height:30px;padding:0;border:1px solid var(--line);background:var(--panel);font-size:12px;border-radius:6px}
+.dots button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.dots button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dots button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.empty{color:var(--mute);text-align:center;margin:auto}
+.hint{color:var(--mute);font-size:13px;margin:14px 0 0}
+</style>
+<main class="wrap">
+  <section class="card" id="card" aria-live="polite"></section>
+  <div class="dots" id="dots"></div>
+  <p class="hint">Enter로 확인, 확인 후 Enter로 다음 문제. 띄어쓰기·대소문자·괄호는 채점에서 무시해요 (코드 문제의 대소문자는 정답 보기에서 꼭 확인하세요).</p>
+</main>
+
+<script>
+{
+const Q=[
+// 1~12
+{s:'a',n:'1',q:'요소들의 리스트나 집합을 관리하는 자료구조로, 크기를 자동 조절해 요소의 추가·삭제·검색이 자유로운 것은?',a:['컬렉션','collection'],e:'배열은 크기가 고정이지만 Vector, ArrayList, HashMap 같은 컬렉션은 요소가 늘면 알아서 커져요.'},
+{s:'a',n:'2',q:'스택이나 큐 같은 자료구조에 저장할 요소의 타입을 일반화하는 기법은?',a:['제네릭','generic','generics'],e:'<E>, <T> 같은 타입 매개변수로 만들고, 쓸 때 Stack<Integer>처럼 타입을 지정해요. 컴파일 때 타입을 검사해서 형변환이 필요 없고 ClassCastException을 막아요.'},
+{s:'a',n:'3-1',q:'정수만 다루는 제네릭 스택의 타입을 쓰시오.',a:['Stack<Integer>'],e:'타입 인자에는 기본형(int)을 못 쓰고 래퍼 클래스 Integer를 써요.'},
+{s:'a',n:'3-2',q:'문자열만 다루는 제네릭 스택의 타입을 쓰시오.',a:['Stack<String>'],e:'String은 클래스라 대문자 S.'},
+{s:'a',n:'4',q:'java.util.Vector 클래스는 여러 객체의 삽입·삭제·검색 기능을 가진 (    ) 클래스이다.',a:['컨테이너','컬렉션','container'],e:'객체를 담아 두는 그릇이라 컨테이너(컬렉션) 클래스라고 불러요.'},
+{s:'a',n:'5',q:'문자열 객체 10개를 담을 수 있는 벡터 v를 생성하는 문장을 쓰시오.',a:['Vector<String> v = new Vector<String>(10);','Vector<String> v = new Vector<>(10);'],e:'괄호 안 10은 초기 용량. 꽉 차면 자동으로 늘어나요.'},
+{s:'a',n:'6',q:'Float 객체를 담는 벡터 v에서 세 번째 요소를 Float obj로 꺼내는 문장은?',a:['Float obj = v.get(2);'],e:'인덱스는 0부터라 세 번째는 get(2). 이어서 float f = obj.floatValue(); (또는 float f = v.get(2); 자동 언박싱)'},
+{s:'a',n:'7',q:'키와 값의 쌍으로 구성되는 요소를 다루는 자바의 컬렉션은?',a:['HashMap','HashMap<K,V>','해시맵'],e:'put(키, 값)으로 넣고 get(키)로 꺼내요.'},
+{s:'a',n:'8',q:'입력 장치로부터 자바 프로그램으로 데이터를 전달하는 스트림 객체는?',a:['입력스트림','입력 스트림','inputstream'],e:'스트림은 단방향 통로. 들어오면 입력 스트림, 나가면 출력 스트림.'},
+{s:'a',n:'9',q:'자바의 표준 입력 스트림 객체는?',a:['System.in'],e:'키보드와 연결. new Scanner(System.in)이 이걸 감싸서 써요. 표준 출력은 System.out.'},
+{s:'a',n:'10',q:'입출력 데이터를 일시 저장해 운영체제 API 호출 횟수를 줄이고 성능을 높이는 메모리 공간은?',a:['버퍼','buffer'],e:'한 글자씩 보내지 않고 모아서 한꺼번에 보내니 빨라요. 예: BufferedReader.'},
+{s:'a',n:'11',q:'AWT 기술을 바탕으로 순수 자바로 만든 GUI 라이브러리는?',a:['Swing','스윙'],e:'AWT는 운영체제 컴포넌트를 쓰는 무거운 방식, 스윙은 가벼운 방식. 스윙 클래스는 J로 시작해요.'},
+{s:'a',n:'12',q:'다른 GUI 컴포넌트를 포함할 수 있는 GUI 컴포넌트는?',a:['컨테이너','container'],e:'JFrame, JPanel처럼 안에 버튼·레이블을 붙일 수 있는 것.'},
+// 13~27
+{s:'b',n:'13',q:'다른 컨테이너에 속하지 않고 독립적으로 화면에 출력될 수 있는 컨테이너는?',a:['최상위컨테이너','최상위 컨테이너'],e:'JFrame, JDialog, JApplet. JPanel은 다른 컨테이너에 붙어야 보이니 최상위가 아니에요.'},
+{s:'b',n:'14',q:'화면에 출력될 수 있는 모든 객체를 무엇이라 하는가?',a:['컴포넌트','component'],e:'버튼, 레이블 등 화면에 보이는 것 전부. 컨테이너도 컴포넌트의 한 종류.'},
+{s:'b',n:'15-1',q:'스윙 응용프로그램이 실행되면 생기는 두 스레드 중, main()을 실행하는 스레드는?',a:['메인스레드','메인 스레드','main스레드','mainthread'],e:'main()을 실행하고 끝나요. 그 뒤 이벤트 처리는 이벤트 분배 스레드가 맡아요.'},
+{s:'b',n:'15-2',q:'스윙 응용프로그램에서 메인 스레드 외에 이벤트를 처리하는 스레드는?',a:['이벤트분배스레드','이벤트 분배 스레드'],e:'이벤트를 받아 알맞은 리스너를 찾아 호출해요.'},
+{s:'b',n:'16',q:'컨테이너 안 컴포넌트의 위치와 크기를 알맞게 정해 주는 것은?',a:['배치관리자','배치 관리자','layoutmanager'],e:'FlowLayout, BorderLayout, GridLayout 등. setLayout(null)이면 직접 위치를 정해요.'},
+{s:'b',n:'17',q:'이벤트 처리 순서: 이벤트 발생 → 이벤트 객체 생성 → (    ) → 이벤트 리스너 호출 → 리스너 실행',a:['이벤트리스너찾기','이벤트 리스너 찾기','리스너찾기','리스너 찾기'],e:'객체 생성이 리스너 찾기보다 먼저라는 점을 기억하세요.'},
+{s:'b',n:'18',q:'JVM으로부터 이벤트 발생을 통지받아 이벤트 종류를 결정하는 것은?',a:['이벤트분배스레드','이벤트 분배 스레드'],e:'리스너는 처리만 하고, 나눠 주는 건 이벤트 분배 스레드예요.'},
+{s:'b',n:'19',q:'이벤트를 처리하는 코드를 무엇이라 하는가?',a:['이벤트리스너','이벤트 리스너','리스너','listener'],e:'ActionListener, MouseListener, KeyListener 같은 인터페이스를 구현한 객체.'},
+{s:'b',n:'20',q:'이벤트를 발생시킨 GUI 컴포넌트를 무엇이라 하는가?',a:['이벤트소스','이벤트 소스','소스','source'],e:'리스너 안에서 e.getSource()로 꺼낼 수 있어요.'},
+{s:'b',n:'21',q:'인터페이스의 메소드를 모두 구현해야 하는 부담을 덜기 위한 클래스는?',a:['어댑터클래스','어댑터 클래스','어댑터','adapter'],e:'MouseAdapter를 상속하면 필요한 메소드만 오버라이딩하면 돼요.'},
+{s:'b',n:'22',q:'키 이벤트를 독점적으로 받을 권한을 뜻하는 용어는?',a:['포커스','focus'],e:'키 입력은 포커스를 가진 컴포넌트 하나만 받아요. setFocusable(true) + requestFocus().'},
+{s:'b',n:'23',q:'유니코드(문자) 키가 입력될 때만 호출되는 KeyListener 메소드는?',a:['keyTyped','keyTyped(KeyEvent e)'],e:'순서: keyPressed → keyTyped → keyReleased. 방향키·F1은 keyTyped가 호출되지 않아요.'},
+{s:'b',n:'24',q:'마우스 버튼을 누르지 않고 움직일 때 호출되는 메소드는?',a:['mouseMoved','mouseMoved(MouseEvent e)'],e:'MouseMotionListener 소속. 누른 채 움직이면 mouseDragged.'},
+{s:'b',n:'25',q:'컴포넌트에 마우스 리스너를 등록하는 메소드는?',a:['addMouseListener','addMouseListener()'],e:'mouseMoved/Dragged는 addMouseMotionListener()로 따로 등록해요.'},
+{s:'b',n:'26',q:'문자열이나 이미지를 출력하는 목적의 스윙 컴포넌트는?',a:['JLabel'],e:'클릭해서 무언가 실행되는 건 JButton.'},
+{s:'b',n:'27',q:'라디오 버튼·체크박스의 선택 상태가 바뀔 때 발생하는 이벤트는?',a:['Item이벤트','Item 이벤트','ItemEvent','아이템이벤트'],e:'ItemListener의 itemStateChanged(ItemEvent e)로 처리.'},
+// 28~40
+{s:'c',n:'28',q:'스윙 컴포넌트가 자신의 모양을 그릴 때 호출되는 메소드는?',a:['paintComponent','paintComponent(Graphics g)'],e:'JPanel을 상속해 오버라이딩하고, 첫 줄에 super.paintComponent(g); 호출.'},
+{s:'c',n:'29',q:'컴포넌트 그리기에 필요한 도구를 제공하는 객체는?',a:['Graphics'],e:'setColor, setFont, drawLine, drawRect, drawString 등을 가져요.'},
+{s:'c',n:'30',q:'초록색 Color 객체를 RGB로 생성하는 코드는?',a:['new Color(0,255,0)','new Color(0, 255, 0)'],e:'순서는 (빨강, 초록, 파랑), 각 0~255.'},
+{s:'c',n:'31',q:'여러 개의 작업을 동시에 처리하는 것을 무엇이라 하는가?',a:['멀티태스킹','multitasking'],e:'자바는 멀티스레딩으로 멀티태스킹을 구현해요.'},
+{s:'c',n:'32',q:'JVM에 의해 관리되는 실행 단위는?',a:['스레드','thread'],e:'운영체제가 관리하는 단위는 프로세스. 자바에는 스레드만 있어요.'},
+{s:'c',n:'33',q:'Thread 클래스에서 스레드를 시작시키는 메소드는?',a:['start','start()'],e:'run()을 직접 부르면 새 스레드가 안 생겨요. 반드시 start().'},
+{s:'c',n:'34',q:'스레드 우선순위를 바꾸는 메소드는?',a:['setPriority','setPriority(int priority)','setPriority()'],e:'범위 1(MIN)~10(MAX), 기본 5(NORM).'},
+{s:'c',n:'35',q:'다른 스레드를 강제 종료시키기 위해 사용하는 메소드는?',a:['interrupt','interrupt()'],e:'대상 스레드에 InterruptedException이 발생 → catch에서 return해 스스로 종료.'},
+{s:'c',n:'36',q:'사용자 입력을 독점하는 다이얼로그는?',a:['모달다이얼로그','모달 다이얼로그','모달'],e:'닫기 전엔 다른 창을 조작할 수 없어요. 반대는 모달리스.'},
+{s:'c',n:'37',q:'파일 시스템을 탐색기처럼 보여 주는 다이얼로그 클래스는?',a:['JFileChooser'],e:'열기는 showOpenDialog(), 저장은 showSaveDialog().'},
+{s:'c',n:'38',q:'선택과 비선택 두 상태를 가지는 스윙 컴포넌트는?',a:['JCheckBox'],e:'여러 개 동시 선택 가능. 하나만 선택되게 하려면 JRadioButton + ButtonGroup.'},
+{s:'c',n:'39',q:'스윙 컴포넌트들이 상속받는 슈퍼 클래스는?',a:['JComponent'],e:'단, JFrame·JDialog 같은 최상위 컨테이너는 JComponent를 상속하지 않아요.'},
+{s:'c',n:'40',q:'Graphics에서 문자열을 그리는 메소드는?',a:['drawString','drawString()','drawString(String str, int x, int y)'],e:'(x, y)는 문자열의 왼쪽 아래 기준점.'},
+// 코드 빈칸
+{s:'d',n:'C1',q:'벡터 최솟값: 첫 원소를 기준값으로 잡는다.',c:'int small = ____;',a:['v.get(0)'],e:'첫 원소로 시작해 나머지와 비교해요.'},
+{s:'d',n:'C2',q:'벡터 최솟값: 더 작은 값이 나오면 기준값을 바꾼다.',c:'for (int i = 1; i < v.size(); i++)\n    if (small > v.get(i))\n        small = ____;',a:['v.get(i)'],e:'최댓값이면 조건만 big < v.get(i)로 바꿔요.'},
+{s:'d',n:'C3',q:'빈 벡터인지 먼저 확인한다.',c:'if (v.____ == 0) return;',a:['size()'],e:'빈 벡터에서 v.get(0)을 하면 예외가 나요.'},
+{s:'d',n:'C4',q:'키보드 입력을 받는 Scanner 생성',c:'Scanner scanner = new Scanner(____);',a:['System.in'],e:'표준 입력 스트림 System.in (빈칸 9번).'},
+{s:'d',n:'C5',q:'정수 하나를 읽는다.',c:'int n = scanner.____;',a:['nextInt()'],e:'hextInt가 아니라 nextInt.'},
+{s:'d',n:'C6',q:'-1이 들어오면 입력 반복을 끝낸다.',c:'while (true) {\n    int n = scanner.nextInt();\n    if (n == -1) ____;\n    v.add(n);\n}',a:['break','break;'],e:'while(true) + break 패턴.'},
+{s:'d',n:'C7',q:'Float 객체를 기본형 float로 바꾼다.',c:'Float obj = v.get(2);\nfloat f = obj.____;',a:['floatValue()'],e:'float f = v.get(2); 처럼 자동 언박싱으로도 돼요.'},
+{s:'d',n:'C8',q:'창의 X를 누르면 프로그램이 끝나게 한다.',c:'setDefaultCloseOperation(____);',a:['JFrame.EXIT_ON_CLOSE'],e:'빠뜨리면 창만 닫히고 프로그램은 계속 돌아요.'},
+{s:'d',n:'C9',q:'버튼에 Action 리스너를 단다.',c:'b.____(new ActionListener() { ... });',a:['addActionListener'],e:'버튼 클릭 = Action 이벤트.'},
+{s:'d',n:'C10',q:'ActionListener가 구현해야 하는 메소드 이름',c:'@Override\npublic void ____(ActionEvent e) { ... }',a:['actionPerformed'],e:'ActionListener의 메소드는 이것 하나뿐이에요.'},
+{s:'d',n:'C11',q:'이벤트가 난 버튼을 꺼낸다.',c:'JButton btn = (JButton) e.____;',a:['getSource()'],e:'Object로 오니까 (JButton)으로 형변환.'},
+{s:'d',n:'C12',q:'필요한 마우스 메소드만 쓰려고 어댑터를 단다.',c:'label.addMouseListener(new ____() { ... });',a:['MouseAdapter'],e:'MouseListener는 5개 메소드를 다 구현해야 해요.'},
+{s:'d',n:'C13',q:'마우스가 레이블 위로 올라왔을 때',c:'public void ____(MouseEvent e) {\n    la.setText("Love Java");\n}',a:['mouseEntered'],e:'올라옴 mouseEntered / 벗어남 mouseExited.'},
+{s:'d',n:'C14',q:'마우스가 레이블에서 벗어났을 때',c:'public void ____(MouseEvent e) {\n    la.setText("사랑해 자바");\n}',a:['mouseExited'],e:'누름 mousePressed, 뗌 mouseReleased와 헷갈리지 마세요.'},
+{s:'d',n:'C15',q:'JLabel의 배경색이 보이게 한다.',c:'cards[i].____(true);\ncards[i].setBackground(Color.YELLOW);',a:['setOpaque'],e:'JLabel은 기본이 투명이에요.'},
+{s:'d',n:'C16',q:'프레임을 화면에 보이게 한다 (생성자 마지막 줄).',c:'setSize(250, 150);\n____(true);',a:['setVisible'],e:'맨 마지막에 호출해야 해요.'}
+];
+const SEC=[{k:'all',t:'전체'},{k:'a',t:'1~12 컬렉션·GUI 기초'},{k:'b',t:'13~27 이벤트'},{k:'c',t:'28~40 그래픽·스레드'},{k:'d',t:'코드 빈칸'},{k:'wrong',t:'틀린 것만'}];
+const KEY='java-final-quiz-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
+let filter='all',list=[],idx=0,order=Q.map((_,i)=>i);
+const norm=s=>s.toLowerCase().replace(/[\s();"'<>]/g,'');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function build(){
+  list=order.filter(i=>filter==='all'?true:filter==='wrong'?st[Q[i].n]==='bad':Q[i].s===filter);
+  if(idx>=list.length)idx=0;
+}
+function tabs(){
+  $('tabs').innerHTML=SEC.map(s=>{
+    const c=s.k==='all'?Q.length:s.k==='wrong'?Q.filter(q=>st[q.n]==='bad').length:Q.filter(q=>q.s===s.k).length;
+    return `<button data-k="${s.k}" aria-pressed="${s.k===filter}">${s.t} (${c})</button>`}).join('');
+}
+function stats(){
+  const v=Object.values(st),ok=v.filter(x=>x==='ok').length,bad=v.filter(x=>x==='bad').length;
+  $('sDone').textContent=ok+bad+' / '+Q.length;$('sOk').textContent=ok;$('sBad').textContent=bad;
+  $('prog').style.width=((ok+bad)/Q.length*100)+'%';
+}
+function dots(){
+  $('dots').innerHTML=list.map((i,k)=>`<button data-j="${k}" class="${st[Q[i].n]||''} ${k===idx?'cur':''}" aria-label="${Q[i].n}번">${Q[i].n}</button>`).join('');
+}
+function render(){
+  build();tabs();stats();dots();
+  const card=$('card');
+  if(!list.length){card.innerHTML=`<p class="empty">${filter==='wrong'?'틀린 문제가 없어요.':'문제가 없어요.'}</p>`;return}
+  const q=Q[list[idx]],sec=SEC.find(s=>s.k===q.s).t;
+  card.innerHTML=`
+    <div class="meta"><span><span class="tag">${q.n}번</span> · ${sec}</span><span>${idx+1} / ${list.length}</span></div>
+    <p class="q">${esc(q.q)}</p>
+    ${q.c?`<pre class="snip mono">${esc(q.c).replace('____','<mark>____</mark>')}</pre>`:''}
+    <form class="row" id="f">
+      <input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답 입력" aria-label="답 입력">
+      <button class="primary" type="submit">확인</button>
+      <button class="ghost" type="button" id="show">정답 보기</button>
+    </form>
+    <div class="fb" id="fb"></div>
+    <div class="nav"><button id="prev">← 이전</button><button id="next">다음 →</button></div>`;
+  $('in').focus({preventScroll:true});
+  let checked=false;
+  const fb=(ok,shown)=>{
+    const f=$('fb');f.className='fb show '+(ok?'ok':'bad');
+    f.innerHTML=`<h3>${shown?'정답':ok?'정답이에요':'아쉬워요'}</h3><div>정답: <span class="ans mono">${esc(q.a[0])}</span></div><p>${esc(q.e)}</p>${!ok&&!shown?'<button class="ghost self" id="self">내 답도 맞아요 (맞음 처리)</button>':''}`;
+    const s=$('self');if(s)s.onclick=()=>{st[q.n]='ok';save();render()};
+  };
+  $('f').onsubmit=e=>{e.preventDefault();
+    if(checked){go(1);return}
+    const v=norm($('in').value);if(!v)return;
+    const ok=q.a.some(a=>norm(a)===v);
+    $('in').className=ok?'ok':'bad';st[q.n]=ok?'ok':'bad';save();checked=true;fb(ok,false);stats();dots();tabs();
+  };
+  $('show').onclick=()=>{if(!st[q.n]){st[q.n]='bad';save()}checked=true;fb(false,true);stats();dots();tabs()};
+  $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+}
+function go(d){if(!list.length)return;idx=(idx+d+list.length)%list.length;render()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.k;idx=0;render()};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;idx=+b.dataset.j;render()};
+$('shuffle').onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}idx=0;render()};
+$('reset').onclick=()=>{st={};save();idx=0;render()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+render();
+}
+</script>
+</body>
+</html>
