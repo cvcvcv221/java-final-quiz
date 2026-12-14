@@ -93,7 +93,7 @@ main{padding-bottom:40px}
 <main class="wrap">
   <section class="card" id="card" aria-live="polite"></section>
   <div class="dots" id="dots"></div>
-  <p class="hint">Enter로 확인, 확인 후 Enter로 다음 문제. 띄어쓰기·대소문자·괄호는 채점에서 무시해요 (코드 문제의 대소문자는 정답 보기에서 꼭 확인하세요).</p>
+  <p class="hint">Enter로 확인, 확인 후 Enter로 다음 문제. 띄어쓰기·괄호·세미콜론은 채점에서 무시해요. 자바 코드·클래스·메소드 이름이 답인 문제는 시험처럼 대소문자까지 채점해요 (string ✗ → String ✓).</p>
 </main>
 
 <script>
@@ -167,7 +167,11 @@ const KEY='java-final-quiz-v1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){st={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
 let filter='all',list=[],idx=0,order=Q.map((_,i)=>i);
-const norm=s=>s.toLowerCase().replace(/[\s();"'<>]/g,'');
+const strip=s=>s.replace(/[\s();"'<>]/g,'');
+const norm=s=>strip(s).toLowerCase();
+// 자바 코드·클래스·메소드 이름이 답인 문제는 대소문자까지 채점
+const CS=new Set(['3-1','3-2','5','6','7','9','23','24','25','26','28','29','30','33','34','35','37','38','39','40']);
+const isCS=q=>q.s==='d'||CS.has(q.n);
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 
@@ -206,16 +210,17 @@ function render(){
     <div class="nav"><button id="prev">← 이전</button><button id="next">다음 →</button></div>`;
   $('in').focus({preventScroll:true});
   let checked=false;
-  const fb=(ok,shown)=>{
+  const fb=(ok,shown,caseOnly)=>{
     const f=$('fb');f.className='fb show '+(ok?'ok':'bad');
-    f.innerHTML=`<h3>${shown?'정답':ok?'정답이에요':'아쉬워요'}</h3><div>정답: <span class="ans mono">${esc(q.a[0])}</span></div><p>${esc(q.e)}</p>${!ok&&!shown?'<button class="ghost self" id="self">내 답도 맞아요 (맞음 처리)</button>':''}`;
+    f.innerHTML=`<h3>${shown?'정답':ok?'정답이에요':caseOnly?'대소문자가 틀렸어요':'아쉬워요'}</h3><div>정답: <span class="ans mono">${esc(q.a[0])}</span></div><p>${esc(q.e)}</p>${!ok&&!shown?'<button class="ghost self" id="self">내 답도 맞아요 (맞음 처리)</button>':''}`;
     const s=$('self');if(s)s.onclick=()=>{st[q.n]='ok';save();render()};
   };
   $('f').onsubmit=e=>{e.preventDefault();
     if(checked){go(1);return}
-    const v=norm($('in').value);if(!v)return;
-    const ok=q.a.some(a=>norm(a)===v);
-    $('in').className=ok?'ok':'bad';st[q.n]=ok?'ok':'bad';save();checked=true;fb(ok,false);stats();dots();tabs();
+    const raw=$('in').value;if(!strip(raw))return;
+    const loose=q.a.some(a=>norm(a)===norm(raw));
+    const ok=isCS(q)?q.a.some(a=>strip(a)===strip(raw)):loose;
+    $('in').className=ok?'ok':'bad';st[q.n]=ok?'ok':'bad';save();checked=true;fb(ok,false,!ok&&loose);stats();dots();tabs();
   };
   $('show').onclick=()=>{if(!st[q.n]){st[q.n]='bad';save()}checked=true;fb(false,true);stats();dots();tabs()};
   $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
